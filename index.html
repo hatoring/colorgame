@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영어 색깔 단어 스트루프(Stroop) 게임</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        /* Custom Glowing & Visual Animations */
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 2s infinite ease-in-out;
+        }
+        .rank-1-glow {
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.5);
+            border: 2px solid #EAB308;
+        }
+        .rank-2-glow {
+            box-shadow: 0 0 18px rgba(148, 163, 184, 0.4);
+            border: 2px solid #94A3B8;
+        }
+        .rank-3-glow {
+            box-shadow: 0 0 18px rgba(217, 119, 6, 0.4);
+            border: 2px solid #D97706;
+        }
+        /* Color Text Outline Helper for White/Yellow text readability */
+        .text-stroke-sm {
+            text-shadow: -1.5px -1.5px 0 #0f172a, 1.5px -1.5px 0 #0f172a, -1.5px 1.5px 0 #0f172a, 1.5px 1.5px 0 #0f172a;
+        }
+        .text-stroke-md {
+            text-shadow: -2.5px -2.5px 0 #0f172a, 2.5px -2.5px 0 #0f172a, -2.5px 2.5px 0 #0f172a, 2.5px 2.5px 0 #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between items-center p-3 sm:p-6 overflow-x-hidden">
+
+    <!-- Header / Navbar -->
+    <header class="w-full max-w-4xl flex justify-between items-center mb-4 py-2 border-b border-slate-800">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="showStartScreen()">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-lg font-jua text-xl">
+                🎨
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black font-jua tracking-wide bg-gradient-to-r from-yellow-300 via-pink-400 to-indigo-300 bg-clip-text text-transparent">
+                    Color Stroop Challenge
+                </h1>
+                <p class="text-xs text-slate-400">글자의 색깔을 빠르게 읽어보세요!</p>
+            </div>
+        </div>
+        <button onclick="showStartScreen()" title="메인 화면으로 이동" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm font-bold border border-slate-700">
+            <i class="fa-solid fa-house text-yellow-400"></i>
+            <span class="hidden sm:inline">메인으로</span>
+        </button>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center">
+
+        <!-- SCREEN 1: START SCREEN -->
+        <section id="screen-start" class="w-full flex flex-col items-center justify-center gap-6 text-center py-4">
+            <div class="bg-slate-800/80 backdrop-blur border border-slate-700 rounded-3xl p-6 sm:p-8 w-full shadow-2xl">
+                <span class="inline-block px-3 py-1 bg-indigo-500/20 text-indigo-300 text-xs font-bold rounded-full mb-3 border border-indigo-500/30">
+                    🎯 인지 훈련 & 초등 영어 학습
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-black font-jua mb-3 text-white">
+                    영어 색깔 단어 스루프 게임
+                </h2>
+                <p class="text-sm sm:text-base text-slate-300 max-w-lg mx-auto leading-relaxed mb-6">
+                    글자의 뜻이 아닌 <span class="text-yellow-400 font-bold underline decoration-2">실제 표시된 색상</span>을 빠르게 영어로 읽는 게임입니다!
+                </p>
+
+                <!-- 난이도 공통 설정 영역 -->
+                <div class="mb-6 bg-slate-900/80 p-3.5 rounded-2xl border border-slate-700/80 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <span class="text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-indigo-400"></i> 난이도 선택:
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="setDifficulty('easy')" id="diff-easy" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition">쉬움 (6색)</button>
+                        <button onclick="setDifficulty('normal')" id="diff-normal" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">보통 (8색)</button>
+                        <button onclick="setDifficulty('hard')" id="diff-hard" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">어려움 (11색)</button>
+                    </div>
+                </div>
+
+                <!-- Single Player Mode Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <button onclick="startSingleGame()" class="p-5 bg-gradient-to-br from-indigo-600 to-blue-700 hover:from-indigo-500 hover:to-blue-600 text-white rounded-2xl shadow-xl transition transform active:scale-95 flex flex-col items-center gap-2 border border-indigo-400/30">
+                        <i class="fa-solid fa-play text-3xl text-yellow-300 mb-1"></i>
+                        <span class="text-xl font-bold font-jua">15개 슬라이드 연습</span>
+                        <span class="text-xs text-indigo-200">한 단어씩 순서대로 읽기</span>
+                    </button>
+
+                    <button onclick="start20Challenge()" class="p-5 bg-gradient-to-br from-purple-600 to-pink-700 hover:from-purple-500 hover:to-pink-600 text-white rounded-2xl shadow-xl transition transform active:scale-95 flex flex-col items-center gap-2 border border-purple-400/30">
+                        <i class="fa-solid fa-stopwatch text-3xl text-pink-300 mb-1"></i>
+                        <span class="text-xl font-bold font-jua">20단어 한눈에 챌린지</span>
+                        <span class="text-xs text-purple-200">20개 단어 스톱워치 기록 측정</span>
+                    </button>
+                </div>
+
+                <!-- Group Battle Mode Setup Box -->
+                <div class="bg-slate-900/90 rounded-2xl p-5 border border-amber-500/30 shadow-inner flex flex-col items-center gap-4">
+                    <div class="flex items-center gap-2 text-amber-400 font-jua text-xl">
+                        <i class="fa-solid fa-users-rays"></i>
+                        <span>🔥 모둠 대항전 설정</span>
+                    </div>
+
+                    <!-- Controls: Group Count -->
+                    <div class="flex items-center gap-3 bg-slate-800 px-4 py-2 rounded-xl border border-slate-700">
+                        <span class="text-xs font-bold text-slate-400">모둠 수:</span>
+                        <button onclick="changeGroupCount(-1)" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-black text-lg flex items-center justify-center transition active:scale-90">-</button>
+                        <span id="group-count-display" class="font-black text-xl text-yellow-400 font-jua w-12 text-center">4모둠</span>
+                        <button onclick="changeGroupCount(1)" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-black text-lg flex items-center justify-center transition active:scale-90">+</button>
+                    </div>
+
+                    <!-- Start Group Battle Button -->
+                    <button onclick="startGroupMode()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:from-amber-400 hover:to-red-400 text-white font-black text-lg rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>모둠 대항전 시작하기!</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: 15 SLIDES PRACTICE GAME SCREEN -->
+        <section id="screen-game" class="hidden w-full flex-col items-center gap-4">
+            <!-- Game Top Info Bar -->
+            <div class="w-full flex justify-between items-center bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                <div class="flex items-center gap-2">
+                    <span id="single-progress-text" class="text-base sm:text-lg font-black text-indigo-400 font-jua">1 / 15</span>
+                    <span id="single-diff-badge" class="text-xs px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">쉬움</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="speakCurrentWord()" class="px-3 py-1.5 bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>발음 듣기</span>
+                    </button>
+                    <button onclick="startSingleGame()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded-xl transition">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span class="hidden sm:inline">다시 시작</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stroop Stage Card -->
+            <div id="single-card-box" class="w-full min-h-[280px] sm:min-h-[360px] bg-white border-2 border-slate-300 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300">
+                <span id="single-card-label" class="absolute top-4 left-4 text-xs font-bold text-slate-400 tracking-wider uppercase">Say Color, Not Word</span>
+                
+                <div id="single-word-text" class="text-6xl sm:text-8xl md:text-9xl font-black tracking-wider transition-all duration-200 select-none py-6 sm:py-8 font-jua text-center max-w-full px-2 overflow-hidden">
+                    RED
+                </div>
+
+                <div id="single-card-subtext" class="absolute bottom-4 text-xs text-slate-400">
+                    💡 글자의 실제 색상을 영어로 대답하세요!
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="w-full flex justify-between items-center gap-3">
+                <button onclick="prevSingleWord()" id="btn-single-prev" class="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm rounded-2xl transition disabled:opacity-30 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> 이전
+                </button>
+                <div id="single-dots-container" class="flex gap-1.5 flex-wrap justify-center max-w-[200px] sm:max-w-none">
+                    <!-- Dots generated dynamically -->
+                </div>
+                <button onclick="nextSingleWord()" id="btn-single-next" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm rounded-2xl shadow-lg transition">
+                    다음 <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: 20 WORDS GRID CHALLENGE -->
+        <section id="screen-final" class="hidden w-full flex-col items-center gap-4">
+            <div class="w-full flex justify-between items-center bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-stopwatch text-purple-400 text-lg"></i>
+                    <span id="challenge-timer" class="text-xl font-black font-jua text-purple-300">00:00.0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleChallengeTimer()" id="btn-challenge-toggle" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl transition">
+                        도전 시작
+                    </button>
+                    <button onclick="reset20Challenge()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold rounded-xl transition">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 20 Words Grid -->
+            <div id="grid-20-container" class="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950 p-4 rounded-3xl border border-slate-800">
+                <!-- 20 Flashcards generated dynamically -->
+            </div>
+        </section>
+
+        <!-- SCREEN 4: GROUP LEADERBOARD & SELECTION SCREEN -->
+        <section id="screen-group-leaderboard" class="hidden w-full flex-col items-center gap-5">
+            <div class="text-center">
+                <h2 class="text-2xl sm:text-3xl font-black font-jua text-amber-400">
+                    🏆 모둠별 대항전 순위표
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">원하는 모둠의 [도전하기] 버튼을 눌러 출발하세요!</p>
+            </div>
+
+            <!-- Vertical Leaderboard List -->
+            <div id="group-leaderboard-list" class="w-full flex flex-col gap-3">
+                <!-- Ranked rows dynamically inserted -->
+            </div>
+
+            <div class="flex gap-3 mt-2">
+                <button onclick="resetAllGroupScores()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 transition">
+                    <i class="fa-solid fa-trash-arrow-up mr-1"></i> 기록 전체 초기화
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 5: GROUP BATTLE STAGE -->
+        <section id="screen-group-game" class="hidden w-full flex-col items-center gap-4">
+            <!-- Group Header Bar -->
+            <div class="w-full flex justify-between items-center bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+                <div class="flex items-center gap-3">
+                    <span id="active-group-title" class="text-xl sm:text-2xl font-black font-jua text-amber-400">1모둠 도전</span>
+                    <span id="group-stopwatch" class="text-2xl sm:text-3xl font-black font-jua text-emerald-400 bg-slate-900 px-3.5 py-1 rounded-xl border border-slate-800 tracking-wider">00:00.0</span>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleGroupTimer()" id="btn-group-timer" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm font-black shadow">
+                        <i class="fa-solid fa-play"></i>
+                        <span id="label-group-timer">도전 시작!</span>
+                    </button>
+
+                    <button type="button" onclick="resetGroupAttempt()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl transition flex items-center gap-1.5 text-xs font-bold" title="처음부터 다시">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>처음부터 다시</span>
+                    </button>
+
+                    <button type="button" onclick="showGroupLeaderboard()" class="p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition" title="순위표 보기">
+                        <i class="fa-solid fa-trophy text-yellow-300"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Stroop Display -->
+            <div id="group-card-box" class="w-full min-h-[280px] sm:min-h-[360px] bg-white border-2 border-slate-300 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300">
+                <span id="group-word-index" class="absolute top-4 left-4 text-xs font-bold text-slate-400">1 / 15</span>
+
+                <div id="group-word-text" class="text-6xl sm:text-8xl md:text-9xl font-black tracking-wider transition-all duration-200 select-none py-6 sm:py-8 font-jua text-center max-w-full px-2 overflow-hidden">
+                    READY
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="w-full flex justify-between items-center mt-2 gap-3">
+                <div id="group-dots-container" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="resetGroupAttempt()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-2xl transition flex items-center gap-1.5 border border-slate-700">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>처음부터 다시</span>
+                    </button>
+                    <button type="button" id="btn-group-next" onclick="nextGroupWord()" disabled class="px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-lg transition flex items-center gap-2">
+                        <span>다음 단어</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 6: GAME OVER / RESULTS REVIEW SCREEN -->
+        <section id="screen-end" class="hidden w-full flex-col items-center gap-6 py-4">
+            <div class="text-center">
+                <div class="inline-block p-3 bg-emerald-500/20 text-emerald-400 rounded-full mb-2">
+                    <i class="fa-solid fa-circle-check text-3xl"></i>
+                </div>
+                <h2 class="text-3xl font-black font-jua text-white">도전 완료! 참 잘했어요! 🎉</h2>
+                <p class="text-sm text-slate-300 mt-1">오늘 나온 단어들을 클릭해 진짜 색깔과 영어 발음을 복습해 보세요!</p>
+            </div>
+
+            <!-- Review Cards Grid (Rounded Rectangle Flashcards) -->
+            <div id="review-cards-grid" class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 bg-slate-950 p-4 rounded-3xl border border-slate-800">
+                <!-- Generated cards with matching text and text color -->
+            </div>
+
+            <button onclick="showStartScreen()" class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-lg rounded-2xl shadow-xl transition active:scale-95">
+                <i class="fa-solid fa-house mr-2"></i> 메인 화면으로 돌아가기
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl text-center py-4 text-xs text-slate-500 border-t border-slate-800/80 mt-6">
+        영어 색깔 단어 스루프 게임 &copy; 초등 교실용 스트루프 훈련 프로그램
+    </footer>
+
+    <script>
+        /* COLOR DEFINITIONS & HIGH CONTRAST PALETTE */
+        const COLOR_DATABASE = [
+            { name: "RED", hex: "#FF0000", border: "border-red-500" },      /* Bright Pure Red */
+            { name: "ORANGE", hex: "#FF7700", border: "border-orange-500" },/* Distinct Vivid Orange */
+            { name: "YELLOW", hex: "#FFE600", border: "border-yellow-400", outline: true },
+            { name: "GREEN", hex: "#00C853", border: "border-green-500" },
+            { name: "BLUE", hex: "#2962FF", border: "border-blue-500" },
+            { name: "PURPLE", hex: "#AA00FF", border: "border-purple-500" },
+            { name: "PINK", hex: "#FF4081", border: "border-pink-500" },
+            { name: "BROWN", hex: "#4E342E", border: "border-amber-900" },  /* Deep Rich Dark Brown */
+            { name: "BLACK", hex: "#000000", border: "border-slate-500", outline: true },
+            { name: "WHITE", hex: "#FFFFFF", border: "border-slate-300", outline: true },
+            { name: "GRAY", hex: "#9E9E9E", border: "border-gray-500" }
+        ];
+
+        /* APP STATE */
+        let groupCount = 4;
+        let difficulty = 'easy'; // easy (6 colors), normal (8 colors), hard (11 colors)
+        let groupList = [];
+        let currentGroupId = 1;
+
+        /* Single Player State */
+        let singleWords = [];
+        let singleCurrentIndex = 0;
+
+        /* Group Mode State */
+        let groupWords = [];
+        let groupCurrentIndex = 0;
+        let groupTimerInterval = null;
+        let groupStartTime = 0;
+        let groupElapsedTime = 0;
+        let isGroupTimerRunning = false;
+
+        /* 20 Challenge State */
+        let challengeTimerInterval = null;
+        let challengeStartTime = 0;
+        let challengeElapsedTime = 0;
+        let isChallengeRunning = false;
+
+        /* Time Formatter Utility */
+        function formatTimeMs(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            const tenths = Math.floor((ms % 1000) / 100);
+            const mm = String(mins).padStart(2, '0');
+            const ss = String(secs).padStart(2, '0');
+            return `${mm}:${ss}.${tenths}`;
+        }
+
+        function getColorsForDifficulty() {
+            if (difficulty === 'easy') return COLOR_DATABASE.slice(0, 6); // RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE
+            if (difficulty === 'normal') return COLOR_DATABASE.slice(0, 8); // + PINK, BROWN
+            return COLOR_DATABASE; // all 11 colors
+        }
+
+        // Speech Synthesis (TTS)
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakCurrentWord() {
+            if (singleWords.length > 0 && singleWords[singleCurrentIndex]) {
+                speakWord(singleWords[singleCurrentIndex].textName);
+            }
+        }
+
+        // Screen Navigation
+        function hideAllScreens() {
+            ['screen-start', 'screen-game', 'screen-final', 'screen-group-leaderboard', 'screen-group-game', 'screen-end'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        function showScreen(screenId) {
+            hideAllScreens();
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('flex');
+            }
+        }
+
+        function showStartScreen() {
+            stopAllTimers();
+            showScreen('screen-start');
+        }
+
+        function stopAllTimers() {
+            clearInterval(groupTimerInterval);
+            clearInterval(challengeTimerInterval);
+            isGroupTimerRunning = false;
+            isChallengeRunning = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        // Helper: Generate Balanced Stroop Items with Variety and No Consecutive Duplicates
+        function generateStroopSequence(count) {
+            const availableColors = getColorsForDifficulty();
+            const numColors = availableColors.length;
+
+            let textPool = [];
+            let colorPool = [];
+
+            while (textPool.length < count) {
+                let shuffledText = [...availableColors].sort(() => Math.random() - 0.5);
+                textPool.push(...shuffledText);
+            }
+            while (colorPool.length < count) {
+                let shuffledColor = [...availableColors].sort(() => Math.random() - 0.5);
+                colorPool.push(...shuffledColor);
+            }
+
+            textPool = textPool.slice(0, count);
+            colorPool = colorPool.slice(0, count);
+
+            function fisherYates(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            let result = [];
+            let attempts = 0;
+
+            while (attempts < 50) {
+                attempts++;
+                result = [];
+                let tPool = fisherYates([...textPool]);
+                let cPool = fisherYates([...colorPool]);
+
+                for (let i = 0; i < count; i++) {
+                    const prevCard = result[i - 1];
+                    let tIdx = -1;
+                    let cIdx = -1;
+
+                    for (let t = 0; t < tPool.length; t++) {
+                        const textObj = tPool[t];
+                        if (prevCard && textObj.name === prevCard.textName && tPool.length > 1) continue;
+
+                        for (let c = 0; c < cPool.length; c++) {
+                            const colorObj = cPool[c];
+                            if (numColors > 1 && colorObj.name === textObj.name) continue;
+                            if (prevCard && colorObj.name === prevCard.colorName && cPool.length > 1) continue;
+
+                            tIdx = t;
+                            cIdx = c;
+                            break;
+                        }
+                        if (tIdx !== -1) break;
+                    }
+
+                    if (tIdx === -1) {
+                        for (let t = 0; t < tPool.length; t++) {
+                            const textObj = tPool[t];
+                            if (prevCard && textObj.name === prevCard.textName && tPool.length > 1) continue;
+                            for (let c = 0; c < cPool.length; c++) {
+                                const colorObj = cPool[c];
+                                if (numColors > 1 && colorObj.name === textObj.name) continue;
+                                tIdx = t;
+                                cIdx = c;
+                                break;
+                            }
+                            if (tIdx !== -1) break;
+                        }
+                    }
+
+                    if (tIdx === -1) {
+                        tIdx = 0;
+                        cIdx = (cPool.length > 1 && cPool[0].name === tPool[0].name) ? 1 : 0;
+                    }
+
+                    const chosenText = tPool.splice(tIdx, 1)[0];
+                    const chosenColor = cPool.splice(cIdx, 1)[0];
+
+                    result.push({
+                        textName: chosenText.name,
+                        colorHex: chosenColor.hex,
+                        colorName: chosenColor.name,
+                        colorObj: chosenColor
+                    });
+                }
+
+                if (result.length === count) break;
+            }
+
+            return result;
+        }
+
+        function changeGroupCount(delta) {
+            groupCount = Math.max(1, Math.min(10, groupCount + delta));
+            document.getElementById('group-count-display').innerText = `${groupCount}모둠`;
+            initGroupData();
+        }
+
+        function setDifficulty(diff) {
+            difficulty = diff;
+            ['easy', 'normal', 'hard'].forEach(d => {
+                const btn = document.getElementById(`diff-${d}`);
+                if (btn) {
+                    if (d === diff) {
+                        btn.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition";
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 text-slate-300 hover:bg-slate-600 transition";
+                    }
+                }
+            });
+        }
+
+        function initGroupData() {
+            groupList = [];
+            for (let i = 1; i <= groupCount; i++) {
+                groupList.push({
+                    id: i,
+                    name: `${i}모둠`,
+                    timeMs: null,
+                    formattedTime: '--:--.-'
+                });
+            }
+        }
+
+        function startGroupMode() {
+            if (groupList.length === 0 || groupList.length !== groupCount) {
+                initGroupData();
+            }
+            showGroupLeaderboard();
+        }
+
+        function showGroupLeaderboard() {
+            stopAllTimers();
+            showScreen('screen-group-leaderboard');
+            renderGroupLeaderboard();
+        }
+
+        function renderGroupLeaderboard() {
+            const container = document.getElementById('group-leaderboard-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const sorted = [...groupList].sort((a, b) => {
+                if (a.timeMs === null && b.timeMs === null) return a.id - b.id;
+                if (a.timeMs === null) return 1;
+                if (b.timeMs === null) return -1;
+                return a.timeMs - b.timeMs;
+            });
+
+            sorted.forEach((grp, index) => {
+                const isCompleted = grp.timeMs !== null;
+                let grpRank = index + 1;
+
+                if (isCompleted) {
+                    if (index > 0 && sorted[index - 1].timeMs !== null && sorted[index - 1].timeMs === grp.timeMs) {
+                        grpRank = sorted[index - 1].rank;
+                    }
+                    grp.rank = grpRank;
+                }
+
+                let rankBadge = `<span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center font-black text-lg sm:text-xl shrink-0">${index + 1}</span>`;
+                let glowClass = "bg-slate-800/80 border-slate-700";
+
+                if (isCompleted) {
+                    if (grpRank === 1) {
+                        rankBadge = `<span class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-yellow-500 text-slate-950 flex items-center justify-center font-black text-2xl sm:text-3xl shadow-lg shrink-0">🥇</span>`;
+                        glowClass = "bg-gradient-to-r from-yellow-950/60 via-amber-900/40 to-slate-900 rank-1-glow";
+                    } else if (grpRank === 2) {
+                        rankBadge = `<span class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-slate-300 text-slate-950 flex items-center justify-center font-black text-2xl sm:text-3xl shadow shrink-0">🥈</span>`;
+                        glowClass = "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rank-2-glow";
+                    } else if (grpRank === 3) {
+                        rankBadge = `<span class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-amber-700 text-white flex items-center justify-center font-black text-2xl sm:text-3xl shadow shrink-0">🥉</span>`;
+                        glowClass = "bg-gradient-to-r from-amber-950/40 via-slate-800 to-slate-900 rank-3-glow";
+                    } else {
+                        rankBadge = `<span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-slate-800 text-slate-300 flex items-center justify-center font-black text-lg sm:text-xl shrink-0">${grpRank}</span>`;
+                    }
+                }
+
+                const isTie = isCompleted && sorted.filter(g => g.timeMs === grp.timeMs).length > 1;
+                const rankText = isTie ? `공동 ${grpRank}위` : `${grpRank}위`;
+
+                const card = document.createElement('div');
+                card.className = `w-full p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 transition ${glowClass}`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
+                        ${rankBadge}
+                        <div class="flex flex-col">
+                            <div class="font-jua text-2xl sm:text-3xl text-white flex items-center gap-2">
+                                <span>${grp.name}</span>
+                                ${grpRank === 1 && isCompleted ? `<span class="text-xs px-2.5 py-0.5 bg-yellow-400/20 text-yellow-300 rounded-md border border-yellow-500/30 font-bold">${isTie ? '공동 1위 👑' : '1위 👑'}</span>` : (isTie && isCompleted ? `<span class="text-xs px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 rounded-md border border-indigo-500/30 font-bold">공동 ${grpRank}위</span>` : '')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 크게 강조된 모둠 기록 숫자 영역 -->
+                    <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-700/60">
+                        <div class="flex flex-col items-start sm:items-end">
+                            <span class="text-[11px] font-bold text-slate-400 tracking-wider">${isCompleted ? (isTie ? `최종 기록 (${rankText})` : '최종 기록') : '최종 기록'}</span>
+                            <span class="font-jua text-3xl sm:text-4xl md:text-5xl font-black ${isCompleted ? 'text-amber-300' : 'text-slate-500'} tracking-wider drop-shadow-md">
+                                ${grp.formattedTime}
+                            </span>
+                        </div>
+                        <button onclick="launchGroupAttempt(${grp.id})" class="px-5 py-3 ${isCompleted ? 'bg-slate-700 hover:bg-slate-600 text-slate-100' : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-black'} rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 active:scale-95 shadow-md shrink-0">
+                            <i class="fa-solid ${isCompleted ? 'fa-rotate-right' : 'fa-play'}"></i>
+                            <span>${isCompleted ? '재도전' : '도전하기'}</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function resetAllGroupScores() {
+            initGroupData();
+            renderGroupLeaderboard();
+        }
+
+        function launchGroupAttempt(groupId) {
+            currentGroupId = groupId;
+            const grp = groupList.find(g => g.id === groupId);
+            
+            document.getElementById('active-group-title').innerText = `${grp ? grp.name : groupId + '모둠'} 도전`;
+            document.getElementById('group-stopwatch').innerText = "00:00.0";
+            
+            // 도전 시작 버튼 및 상태 명확히 초기화
+            document.getElementById('btn-group-timer').className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm font-black shadow";
+            document.getElementById('label-group-timer').innerText = "도전 시작!";
+            document.getElementById('btn-group-next').disabled = true;
+
+            groupWords = generateStroopSequence(15);
+            groupCurrentIndex = 0;
+            groupElapsedTime = 0;
+            isGroupTimerRunning = false;
+            clearInterval(groupTimerInterval);
+
+            updateGroupStageUI();
+            showScreen('screen-group-game');
+        }
+
+        function toggleGroupTimer() {
+            if (isGroupTimerRunning) {
+                clearInterval(groupTimerInterval);
+                isGroupTimerRunning = false;
+                document.getElementById('btn-group-timer').className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm font-black shadow";
+                document.getElementById('label-group-timer').innerText = "이어서 하기";
+            } else {
+                groupStartTime = Date.now() - groupElapsedTime;
+                groupTimerInterval = setInterval(() => {
+                    groupElapsedTime = Date.now() - groupStartTime;
+                    document.getElementById('group-stopwatch').innerText = formatTimeMs(groupElapsedTime);
+                }, 50);
+                isGroupTimerRunning = true;
+
+                document.getElementById('btn-group-timer').className = "px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm font-black shadow";
+                document.getElementById('label-group-timer').innerText = "일시정지";
+                document.getElementById('btn-group-next').disabled = false;
+
+                // 도전 시작 시 READY 화면에서 1번 단어 카드로 즉시 자동 전환
+                updateGroupStageUI();
+            }
+        }
+
+        function resetGroupAttempt() {
+            clearInterval(groupTimerInterval);
+            isGroupTimerRunning = false;
+            groupElapsedTime = 0;
+            groupCurrentIndex = 0;
+
+            document.getElementById('group-stopwatch').innerText = "00:00.0";
+            document.getElementById('btn-group-timer').className = "px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm font-black shadow";
+            document.getElementById('label-group-timer').innerText = "도전 시작!";
+            document.getElementById('btn-group-next').disabled = true;
+
+            groupWords = generateStroopSequence(15);
+            updateGroupStageUI();
+        }
+
+        function nextGroupWord() {
+            if (!isGroupTimerRunning) return;
+            if (groupCurrentIndex < 14) {
+                groupCurrentIndex++;
+                updateGroupStageUI();
+            } else {
+                // Completed 15 words
+                clearInterval(groupTimerInterval);
+                isGroupTimerRunning = false;
+
+                const grp = groupList.find(g => g.id === currentGroupId);
+                if (grp) {
+                    grp.timeMs = groupElapsedTime;
+                    grp.formattedTime = formatTimeMs(groupElapsedTime);
+                }
+                showGroupLeaderboard();
+            }
+        }
+
+        function updateGroupStageUI() {
+            const wordObj = groupWords[groupCurrentIndex];
+            const wordEl = document.getElementById('group-word-text');
+            const cardBox = document.getElementById('group-card-box');
+            const indexEl = document.getElementById('group-word-index');
+            
+            if (!isGroupTimerRunning && groupElapsedTime === 0) {
+                wordEl.innerText = "READY";
+                wordEl.style.color = "#64748B";
+                cardBox.className = "w-full min-h-[280px] sm:min-h-[360px] bg-white border-2 border-slate-300 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300";
+                indexEl.className = "absolute top-4 left-4 text-xs font-bold text-slate-400";
+            } else {
+                wordEl.innerText = wordObj.textName;
+                wordEl.style.color = wordObj.colorHex;
+
+                if (wordObj.colorName === "WHITE" || wordObj.colorHex === "#FFFFFF") {
+                    cardBox.className = "w-full min-h-[280px] sm:min-h-[360px] bg-slate-950 border-2 border-slate-800 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300";
+                    indexEl.className = "absolute top-4 left-4 text-xs font-bold text-slate-400";
+                } else {
+                    cardBox.className = "w-full min-h-[280px] sm:min-h-[360px] bg-white border-2 border-slate-300 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300";
+                    indexEl.className = "absolute top-4 left-4 text-xs font-bold text-slate-500";
+                }
+            }
+
+            document.getElementById('group-word-index').innerText = `${groupCurrentIndex + 1} / 15`;
+
+            const dotsContainer = document.getElementById('group-dots-container');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < 15; i++) {
+                const dot = document.createElement('div');
+                dot.className = `w-2.5 h-2.5 rounded-full ${i === groupCurrentIndex ? 'bg-amber-400 scale-125' : (i < groupCurrentIndex ? 'bg-indigo-500' : 'bg-slate-700')}`;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function startSingleGame() {
+            stopAllTimers();
+            singleWords = generateStroopSequence(15);
+            singleCurrentIndex = 0;
+            showScreen('screen-game');
+            
+            const diffNames = { easy: '쉬움 (6색)', normal: '보통 (8색)', hard: '어려움 (11색)' };
+            document.getElementById('single-diff-badge').innerText = diffNames[difficulty] || '쉬움';
+            
+            updateSingleStageUI();
+        }
+
+        function updateSingleStageUI() {
+            const item = singleWords[singleCurrentIndex];
+            const textEl = document.getElementById('single-word-text');
+            const cardBox = document.getElementById('single-card-box');
+            const cardLabel = document.getElementById('single-card-label');
+            const cardSubtext = document.getElementById('single-card-subtext');
+            
+            textEl.innerText = item.textName;
+            textEl.style.color = item.colorHex;
+
+            if (item.colorName === "WHITE" || item.colorHex === "#FFFFFF") {
+                cardBox.className = "w-full min-h-[280px] sm:min-h-[360px] bg-slate-950 border-2 border-slate-800 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300";
+                cardLabel.className = "absolute top-4 left-4 text-xs font-bold text-slate-400 tracking-wider uppercase";
+                cardSubtext.className = "absolute bottom-4 text-xs text-slate-400";
+            } else {
+                cardBox.className = "w-full min-h-[280px] sm:min-h-[360px] bg-white border-2 border-slate-300 rounded-3xl flex flex-col items-center justify-center p-4 sm:p-6 shadow-2xl relative overflow-hidden transition-colors duration-300";
+                cardLabel.className = "absolute top-4 left-4 text-xs font-bold text-slate-500 tracking-wider uppercase";
+                cardSubtext.className = "absolute bottom-4 text-xs text-slate-500";
+            }
+
+            document.getElementById('single-progress-text').innerText = `${singleCurrentIndex + 1} / 15`;
+            document.getElementById('btn-single-prev').disabled = (singleCurrentIndex === 0);
+
+            const dotsContainer = document.getElementById('single-dots-container');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < 15; i++) {
+                const dot = document.createElement('div');
+                dot.className = `w-2.5 h-2.5 rounded-full ${i === singleCurrentIndex ? 'bg-yellow-400 scale-125' : (i < singleCurrentIndex ? 'bg-indigo-500' : 'bg-slate-700')}`;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function prevSingleWord() {
+            if (singleCurrentIndex > 0) {
+                singleCurrentIndex--;
+                updateSingleStageUI();
+            }
+        }
+
+        function nextSingleWord() {
+            if (singleCurrentIndex < 14) {
+                singleCurrentIndex++;
+                updateSingleStageUI();
+            } else {
+                showEndReviewScreen(singleWords);
+            }
+        }
+
+        function start20Challenge() {
+            stopAllTimers();
+            showScreen('screen-final');
+            reset20Challenge();
+        }
+
+        function reset20Challenge() {
+            clearInterval(challengeTimerInterval);
+            isChallengeRunning = false;
+            challengeElapsedTime = 0;
+            document.getElementById('challenge-timer').innerText = "00:00.0";
+            document.getElementById('btn-challenge-toggle').innerText = "도전 시작";
+
+            const container = document.getElementById('grid-20-container');
+            container.innerHTML = '';
+
+            const items = generateStroopSequence(20);
+            items.forEach((item, idx) => {
+                const card = document.createElement('div');
+                const isWhiteColor = (item.colorName === "WHITE" || item.colorHex === "#FFFFFF");
+                
+                const bgStyle = isWhiteColor 
+                    ? "bg-slate-950 border-2 border-slate-700" 
+                    : "bg-white border-2 border-slate-300 shadow-md";
+                const numStyle = isWhiteColor ? "text-slate-400" : "text-slate-500";
+
+                card.className = `min-h-[95px] sm:min-h-[110px] ${bgStyle} rounded-2xl flex flex-col items-center justify-center p-2.5 sm:p-3 text-center transition transform hover:scale-105 overflow-hidden`;
+                
+                card.innerHTML = `
+                    <span class="text-[11px] font-bold ${numStyle} mb-0.5">#${idx + 1}</span>
+                    <span class="font-jua text-2xl sm:text-3xl md:text-3xl font-black whitespace-nowrap tracking-wide leading-tight" style="color: ${item.colorHex};">
+                        ${item.textName}
+                    </span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleChallengeTimer() {
+            if (isChallengeRunning) {
+                clearInterval(challengeTimerInterval);
+                isChallengeRunning = false;
+                document.getElementById('btn-challenge-toggle').innerText = "이어서 하기";
+            } else {
+                challengeStartTime = Date.now() - challengeElapsedTime;
+                challengeTimerInterval = setInterval(() => {
+                    challengeElapsedTime = Date.now() - challengeStartTime;
+                    document.getElementById('challenge-timer').innerText = formatTimeMs(challengeElapsedTime);
+                }, 50);
+                isChallengeRunning = true;
+                document.getElementById('btn-challenge-toggle').innerText = "완료 / 정지";
+            }
+        }
+
+        function showEndReviewScreen(wordsList) {
+            stopAllTimers();
+            showScreen('screen-end');
+
+            const container = document.getElementById('review-cards-grid');
+            container.innerHTML = '';
+
+            wordsList.forEach((item, index) => {
+                const card = document.createElement('button');
+                card.onclick = () => speakWord(item.textName);
+                
+                const matchObj = COLOR_DATABASE.find(c => c.name === item.textName) || item.colorObj;
+                const textColor = matchObj.hex;
+                const isWhiteWord = (item.textName === "WHITE" || textColor === "#FFFFFF");
+
+                const cardBg = isWhiteWord 
+                    ? "bg-slate-950 border-2 border-slate-700 hover:border-indigo-400" 
+                    : "bg-white border-2 border-slate-300 hover:border-indigo-500 shadow-lg";
+                const labelColor = isWhiteWord ? "text-slate-400" : "text-slate-500";
+
+                card.className = `w-full min-h-[100px] sm:min-h-[115px] ${cardBg} rounded-2xl p-3 flex flex-col items-center justify-between transition transform hover:-translate-y-1 active:scale-95 group relative overflow-hidden`;
+
+                card.innerHTML = `
+                    <div class="w-full flex justify-between items-center text-[11px] font-bold ${labelColor}">
+                        <span>#${index + 1}</span>
+                        <i class="fa-solid fa-volume-high text-indigo-500 opacity-70 group-hover:opacity-100"></i>
+                    </div>
+                    <div class="font-jua text-2xl sm:text-3xl md:text-4xl font-black whitespace-nowrap my-1 tracking-wide" style="color: ${textColor};">
+                        ${item.textName}
+                    </div>
+                    <span class="text-[10px] sm:text-[11px] ${labelColor} font-bold">클릭시 발음</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize App on Window Load
+        window.onload = function () {
+            initGroupData();
+            showStartScreen();
+        };
+    </script>
+</body>
+</html>
